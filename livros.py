@@ -1,5 +1,5 @@
 LIVROS = []
-
+ 
 
 def cadastrar_livro(titulo, autor, ano, copias=1):
     novo_id = max([l["id"] for l in LIVROS], default=0) + 1
