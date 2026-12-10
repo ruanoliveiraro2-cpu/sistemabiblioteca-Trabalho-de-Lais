@@ -166,7 +166,15 @@ class Handler(BaseHTTPRequestHandler):
         if caminho == "/api/livros":
             if metodo == "GET":
                 termo = query.get("q", [""])[0]
-                lista = livros.buscar_por_titulo(termo) if termo else livros.listar_livros()
+                apenas_disp = query.get("disponivel", [""])[0].lower() == "true"
+                if termo:
+                    lista = livros.buscar_por_titulo(termo)
+                    if apenas_disp:
+                        lista = [l for l in lista if l["disponiveis"] > 0]
+                elif apenas_disp:
+                    lista = livros.listar_disponiveis()
+                else:
+                    lista = livros.listar_livros()
                 return 200, lista
             if metodo == "POST":
                 d = self._ler_json()
