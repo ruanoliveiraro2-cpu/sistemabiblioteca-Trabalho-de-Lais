@@ -47,7 +47,7 @@ O plano está em [`PLANO_DE_TESTES.md`](PLANO_DE_TESTES.md), com 10 casos de tes
 | #9 | Empresta livro sem cópia (estoque negativo) | alta | corretiva | CT-04 | PR #3 |
 | #11 | Devolução não repõe a cópia | alta | corretiva | CT-06 | PR #3 |
 | #12 | Multa cobra um dia a mais | média | corretiva | CT-07 | PR #3 |
-| #\_\_ | Busca diferencia maiúsculas | média | corretiva | CT-02 | PR #5 |
+| #13 | Busca diferencia maiúsculas | média | corretiva | CT-02 | PR #5 |
 | #\_\_ | Ocupação quebra com acervo vazio | média | corretiva | CT-08 | PR #5 |
 | #\_\_ | Ranking em ordem crescente | baixa | corretiva | (teste do ranking) | PR #5 |
 | #\_\_ | Caminho de dados só funciona no Windows, sem UTF-8 e com `utcnow` obsoleto | média | adaptativa | CT-09 | PR #6 |
