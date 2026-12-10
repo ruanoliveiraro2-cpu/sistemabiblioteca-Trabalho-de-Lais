@@ -1,0 +1,396 @@
+{
+  "info": {
+    "name": "Sistema de Biblioteca - API",
+    "description": "Testes da API web (web.py). Rode `python web.py` e depois Run collection. Os pedidos 02, 06 e 09 conferem os bugs de busca, estoque e devolucao corrigidos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Cadastrar livro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201 (criado)\", () => pm.response.to.have.status(201));",
+              "const livro = pm.response.json();",
+              "pm.test(\"Livro com 1 copia disponivel\", () => {",
+              "    pm.expect(livro.titulo).to.eql(\"Postman Dom Casmurro\");",
+              "    pm.expect(livro.disponiveis).to.eql(1);",
+              "});",
+              "pm.collectionVariables.set(\"livro_id\", livro.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/livros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Postman Dom Casmurro\",\n  \"autor\": \"Machado de Assis\",\n  \"ano\": 1899,\n  \"copias\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "02 - Buscar livro em minusculas (bug de busca)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Encontra o livro mesmo buscando em minusculas\", () => {",
+              "    const ids = pm.response.json().map(l => l.id);",
+              "    pm.expect(ids).to.include(pm.collectionVariables.get(\"livro_id\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/livros?q=postman dom",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livros"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "postman dom"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 - Cadastrar livro sem titulo (erro)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400 (requisicao invalida)\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mensagem de erro\", () => pm.expect(pm.response.json().erro).to.include(\"Titulo\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/livros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"\",\n  \"autor\": \"Ninguem\",\n  \"ano\": 2000\n}"
+        }
+      }
+    },
+    {
+      "name": "04 - Cadastrar usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"usuario_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Usuario Postman\",\n  \"email\": \"postman@exemplo.com\"\n}"
+        }
+      }
+    },
+    {
+      "name": "05 - Emprestar livro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"emprestimo_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/emprestimos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "emprestimos"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario_id\": {{usuario_id}},\n  \"livro_id\": {{livro_id}}\n}"
+        }
+      }
+    },
+    {
+      "name": "06 - Emprestar sem copia disponivel (bug de estoque)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400: nao empresta livro sem copia\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/emprestimos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "emprestimos"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario_id\": {{usuario_id}},\n  \"livro_id\": {{livro_id}}\n}"
+        }
+      }
+    },
+    {
+      "name": "07 - Filtrar disponiveis (livro emprestado nao aparece)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Livro emprestado fora da lista\", () => {",
+              "    const ids = pm.response.json().map(l => l.id);",
+              "    pm.expect(ids).to.not.include(pm.collectionVariables.get(\"livro_id\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/livros?disponivel=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livros"
+          ],
+          "query": [
+            {
+              "key": "disponivel",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 - Devolver livro no prazo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Sem multa no prazo\", () => pm.expect(pm.response.json().multa).to.eql(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/emprestimos/{{emprestimo_id}}/devolucao",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "emprestimos",
+            "{{emprestimo_id}}",
+            "devolucao"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 - Filtrar disponiveis (copia voltou depois da devolucao)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Livro devolvido volta a aparecer\", () => {",
+              "    const livro = pm.response.json().find(l => l.id === pm.collectionVariables.get(\"livro_id\"));",
+              "    pm.expect(livro, \"livro na lista\").to.exist;",
+              "    pm.expect(livro.disponiveis).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/livros?disponivel=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livros"
+          ],
+          "query": [
+            {
+              "key": "disponivel",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 - Resumo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta em JSON\", () => pm.expect(pm.response.json()).to.be.an(\"object\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/resumo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "resumo"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "livro_id",
+      "value": ""
+    },
+    {
+      "key": "usuario_id",
+      "value": ""
+    },
+    {
+      "key": "emprestimo_id",
+      "value": ""
+    }
+  ]
+}
