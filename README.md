@@ -44,6 +44,7 @@ Na interface web os dados são gravados em `dados/` após cada alteração.
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/api/livros?q=termo` | Lista livros (filtra por título se `q` for informado) |
+| GET | `/api/livros?disponivel=true` | Lista só os livros com cópia disponível |
 | POST | `/api/livros` | Cadastra livro `{titulo, autor, ano, copias}` |
 | DELETE | `/api/livros/<id>` | Remove livro |
 | GET | `/api/usuarios` | Lista usuários |
@@ -53,6 +54,29 @@ Na interface web os dados são gravados em `dados/` após cada alteração.
 | POST | `/api/emprestimos/<id>/devolucao` | Devolve e retorna `{multa}` |
 | GET | `/api/resumo` | Totais, atrasados, mais emprestados e ocupação |
 
-## Situação atual
+## Testes
 
-O sistema não tem testes automatizados e a documentação é mínima. Os dados ficam em memória enquanto o programa roda e são gravados em `dados/` ao sair.
+Instale as dependências de teste (de preferência num ambiente virtual):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # no Windows: .venv\Scripts\activate
+pip install pytest pytest-cov
+```
+
+Rode a suíte com cobertura:
+
+```bash
+pytest --cov
+```
+
+- `tests/test_biblioteca.py`: casos do plano de testes (`PLANO_DE_TESTES.md`), incluindo a API web.
+- `tests/test_resumo.py`: garante que a saída do resumo não muda.
+- `biblioteca.postman_collection.json`: testes da API no Postman. Rode `python web.py`, importe a coleção e use *Run collection*.
+
+O GitHub Actions (`.github/workflows/tests.yml`) roda os testes a cada push e pull request.
+
+## Documentação do projeto
+
+- `PLANO_DE_TESTES.md`: plano de testes.
+- `RELATORIO.md`: relatório do trabalho, com as manutenções e as métricas de antes e depois.
