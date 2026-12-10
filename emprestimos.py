@@ -26,6 +26,8 @@ def emprestar(usuario_id, livro_id, data=None):
         raise ValueError("Livro nao encontrado")
     if len(emprestimos_ativos_do_usuario(usuario_id)) >= LIMITE_EMPRESTIMOS:
         raise ValueError("Limite de emprestimos atingido")
+    if l["disponiveis"] <= 0:
+        raise ValueError("Livro sem copias disponiveis")
     l["disponiveis"] = l["disponiveis"] - 1
     novo_id = max([e["id"] for e in EMPRESTIMOS], default=0) + 1
     emp = {
