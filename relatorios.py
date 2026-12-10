@@ -1,5 +1,4 @@
-import os, sys
-from datetime import datetime
+from datetime import date
 
 import livros
 import emprestimos
@@ -7,7 +6,7 @@ import emprestimos
 
 def livros_atrasados(hoje=None):
     if hoje is None:
-        hoje = datetime.utcnow().date()
+        hoje = date.today()
     lista = []
     for e in emprestimos.EMPRESTIMOS:
         if e["devolvido_em"] is None and e["data_prevista"] < hoje:

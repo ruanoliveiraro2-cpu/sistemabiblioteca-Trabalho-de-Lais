@@ -1,11 +1,12 @@
 import json
+import os
 from datetime import datetime
 
 import livros
 import usuarios
 import emprestimos
 
-ARQUIVO = "dados\\biblioteca.json"
+ARQUIVO = os.path.join("dados", "biblioteca.json")
 FORMATO_DATA = "%d/%m/%Y"
 
 
@@ -33,13 +34,14 @@ def salvar():
         copia["data_prevista"] = _data_para_texto(e["data_prevista"])
         copia["devolvido_em"] = _data_para_texto(e["devolvido_em"])
         dados["emprestimos"].append(copia)
-    with open(ARQUIVO, "w") as f:
-        json.dump(dados, f)
+    os.makedirs(os.path.dirname(ARQUIVO), exist_ok=True)
+    with open(ARQUIVO, "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=2)
 
 
 def carregar():
     try:
-        with open(ARQUIVO) as f:
+        with open(ARQUIVO, encoding="utf-8") as f:
             dados = json.load(f)
     except FileNotFoundError:
         return
