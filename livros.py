@@ -23,11 +23,8 @@ def buscar_por_id(livro_id):
 
 
 def buscar_por_titulo(termo):
-    resultado = []
-    for l in LIVROS:
-        if termo in l["titulo"]:
-            resultado.append(l)
-    return resultado
+    termo_lower = termo.lower()
+    return [l for l in LIVROS if termo_lower in l["titulo"].lower()]
 
 
 def listar_livros():
@@ -39,3 +36,7 @@ def remover_livro(livro_id):
     if livro is None:
         raise ValueError("Livro nao encontrado")
     LIVROS.remove(livro)
+
+
+def listar_disponiveis():
+    return [l for l in LIVROS if l["disponiveis"] > 0]

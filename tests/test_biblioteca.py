@@ -130,3 +130,36 @@ def test_api_web_cadastrar_e_listar_livro(monkeypatch):
     finally:
         servidor.shutdown()
         servidor.server_close()
+
+
+def test_listar_apenas_livros_disponiveis():
+    u = usuarios.cadastrar_usuario("Leo", "leo@email.com")
+    l1 = livros.cadastrar_livro("Disponivel", "Autor A", 2020, copias=1)
+    l2 = livros.cadastrar_livro("Esgotado", "Autor B", 2021, copias=1)
+    emprestimos.emprestar(u["id"], l2["id"], data=date(2026, 12, 1))
+
+    disponiveis = livros.listar_disponiveis()
+    assert len(disponiveis) == 1
+    assert disponiveis[0]["id"] == l1["id"]
+
+
+def test_api_web_filtrar_livros_disponiveis(monkeypatch):
+    monkeypatch.setattr(web.storage, "salvar", lambda: None)
+    u = usuarios.cadastrar_usuario("Mia", "mia@email.com")
+    livros.cadastrar_livro("Livro Livre", "Autor A", 2020, copias=1)
+    l2 = livros.cadastrar_livro("Livro Emprestado", "Autor B", 2021, copias=1)
+    emprestimos.emprestar(u["id"], l2["id"], data=date(2026, 12, 1))
+
+    servidor = HTTPServer(("127.0.0.1", 0), web.Handler)
+    porta = servidor.server_address[1]
+    thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/api/livros?disponivel=true") as resp:
+            assert resp.status == 200
+            lista = json.loads(resp.read().decode("utf-8"))
+            assert len(lista) == 1
+            assert lista[0]["titulo"] == "Livro Livre"
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
