@@ -52,7 +52,7 @@ O plano está em [`PLANO_DE_TESTES.md`](PLANO_DE_TESTES.md), com 10 casos de tes
 | #16 | Ranking em ordem crescente | baixa | corretiva | (teste do ranking) | PR #5 |
 | #17 | Caminho de dados só funciona no Windows, sem UTF-8 e com `utcnow` obsoleto | média | adaptativa | CT-09 | PR #6 |
 | #4 | Filtrar livros disponíveis | — | evolutiva | — | PR #5 |
-| #\_\_ | Refatorar `imprimir_resumo` e documentar | — | preventiva | — | PR #10 |
+| #20 | Refatorar `imprimir_resumo` e documentar | — | preventiva | — | PR #10 |
 
 ---
 
@@ -82,7 +82,7 @@ Toda mudança entrou por pull request, e nada foi commitado direto na `main`.
 | Corretiva | #13, #15, #16 | `feat/filtro-disponiveis` | #5 | busca com `.lower()`; ocupação 0 com acervo vazio; ranking decrescente | CT-02, CT-08, ranking |
 | Evolutiva | #4 | `feat/filtro-disponiveis` | #5 | `GET /api/livros?disponivel=true` e `livros.listar_disponiveis()` | testes do filtro |
 | Adaptativa | #17 | `adaptativa/compatibilidade` | #6 | caminho com `os.path.join`, UTF-8, cria a pasta `dados`, `date.today()` no lugar de `utcnow()`, remove o arquivo com nome inválido | CT-09 e a suíte inteira |
-| Preventiva | #\_\_ | `preventiva/refatora-resumo` | #10 | `imprimir_resumo()` passou a usar funções de contagem (`total_exemplares`, `total_disponiveis`, `contar_emprestimos`) em vez de repetir os laços; `taxa_ocupacao()` reaproveita as mesmas funções; docstrings | `test_resumo.py`: saída do resumo idêntica |
+| Preventiva | #20 | `preventiva/refatora-resumo` | #10 | `imprimir_resumo()` passou a usar funções de contagem (`total_exemplares`, `total_disponiveis`, `contar_emprestimos`) em vez de repetir os laços; `taxa_ocupacao()` reaproveita as mesmas funções; docstrings | `test_resumo.py`: saída do resumo idêntica |
 
 **Corretiva (empréstimos, PR #3).** Os testes CT-04 a CT-07 falhavam. Lendo `emprestimos.py`: o limite usava `>` (com 3 empréstimos ativos, `3 > 3` é falso e o 4º passava), `emprestar()` não conferia o estoque, `devolver()` não devolvia a cópia ao livro e a multa somava `+ 1` aos dias de atraso. Cada bug foi corrigido num commit separado e o teste correspondente passou a passar sem quebrar os outros.
 
